@@ -1,0 +1,85 @@
+@startuml
+autonumber
+title Rohit Call Moderation Service (Hoan / Manoj)
+
+actor "Hoan\n(Caller)" as Hoan
+actor "Rohit\n(Final Called Party)" as Rohit
+actor "Manoj\n(Secretary)" as Manoj
+participant "Carrier Network" as CN
+participant "Movius Platform\n(CL Workflow)" as MP
+participant "Call Moderation Service" as CMS
+database "Allow / Block List" as List
+
+' Hoan dials Rohit (common start for all scenarios)
+Hoan -> CN: Call Rohit's mobile number
+CN -> MP: Route call to Movius Platform
+MP -> CMS: Invoke Call Moderation\nfor Rohit's number
+
+alt Scenario 1 - First time caller, Manoj approves (whitelist)
+  CMS -> List: Lookup Hoan's number
+  List --> CMS: Status = Unknown
+
+  ' Call goes to Manoj first
+  CMS -> Manoj: Incoming moderated call\n(from Hoan for Rohit)
+  Manoj -> Hoan: Talk & validate caller
+
+  ' Secretary approves and whitelists
+  Manoj -> CMS: DTMF "1" - Approve & connect
+  CMS -> List: Add Hoan to Allow List
+
+  ' Now connect to Rohit
+  CMS -> Rohit: Incoming call (Hoan)
+  Rohit --> CMS: Answer
+  CMS -> Hoan: Bridge call to Rohit
+
+  note over Hoan, Rohit
+    Active conversation between Hoan and Rohit
+    via Movius Call Moderation.
+    Hoan is now in the allow list.
+  end note
+
+else Scenario 2 - First time caller, Manoj rejects (blacklist)
+  CMS -> List: Lookup Hoan's number
+  List --> CMS: Status = Unknown
+
+  ' Call goes to Manoj first
+  CMS -> Manoj: Incoming moderated call\n(from Hoan for Rohit)
+  Manoj -> Hoan: Talk & validate caller
+
+  ' Secretary rejects and blacklists
+  Manoj -> CMS: DTMF "2" - Reject & block
+  CMS -> List: Add Hoan to Block List
+  CMS -> Hoan: Reject / release call
+
+  note over CMS, Hoan
+    Hoan is now in the disallow list.
+    Future calls to Rohit will be blocked.
+  end note
+
+else Scenario 3 - Hoan already in allow list
+  CMS -> List: Lookup Hoan's number
+  List --> CMS: Status = Allowed
+
+  ' Bypass Manoj and connect directly
+  CMS -> Rohit: Direct incoming call (Hoan)
+  Rohit --> CMS: Answer
+  CMS -> Hoan: Connect / bridge call
+
+  note over Hoan, Rohit
+    Direct call: Manoj is not involved
+    because Hoan is on the allow list.
+  end note
+
+else Scenario 4 - Hoan already in disallow list
+  CMS -> List: Lookup Hoan's number
+  List --> CMS: Status = Blocked
+
+  ' Immediately reject the call
+  CMS -> Hoan: Reject / release call
+
+  note over CMS, Hoan
+    Call is never offered to Rohit or Manoj
+    because Hoan is on the disallow list.
+  end note
+end
+@enduml

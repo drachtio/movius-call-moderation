@@ -1,0 +1,27 @@
+{
+  "name": "movius-call-moderation",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "start": "node app"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@jambonz/node-client-ws": "^0.2.13",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "pino": "^10.2.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.2",
+    "eslint": "^9.39.2",
+    "eslint-plugin-promise": "^7.2.1"
+  }
+}
